@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Бизнес-логика - Личный кабинет студента</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            color: #1a1a1a;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .tab {
+            padding: 12px 30px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 500;
+            transition: all 0.3s;
+            color: #555;
+        }
+
+        .tab:hover {
+            border-color: #7c7cff;
+            color: #7c7cff;
+        }
+
+        .tab.active {
+            background: #7c7cff;
+            color: white;
+            border-color: #7c7cff;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.4s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .flowchart-container {
+            background: white;
+            border-radius: 10px;
+            padding: 40px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            overflow-x: auto;
+        }
+
+        .flowchart-title {
+            font-size: 1.8rem;
+            margin-bottom: 30px;
+            color: #1a1a1a;
+            text-align: center;
+        }
+
+        .flowchart {
+            position: relative;
+            min-height: 600px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        /* Flowchart elements */
+        .box {
+            position: absolute;
+            background: #e8e8ff;
+            border: 2px solid #7c7cff;
+            padding: 12px 20px;
+            font-size: 14px;
+            text-align: center;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .box-rect {
+            border-radius: 5px;
+        }
+
+        .box-rounded {
+            border-radius: 20px;
+        }
+
+        .box-diamond {
+            background: #e8e8ff;
+            border: 2px solid #7c7cff;
+            width: 140px;
+            height: 140px;
+            transform: rotate(45deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .box-diamond-text {
+            transform: rotate(-45deg);
+            font-size: 13px;
+            width: 100px;
+            text-align: center;
+            line-height: 1.3;
+            font-weight: 500;
+        }
+
+        /* SVG arrows */
+        svg.arrows {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .arrow-line {
+            stroke: #555;
+            stroke-width: 2;
+            fill: none;
+        }
+
+        .arrow-head {
+            fill: #555;
+        }
+
+        .label {
+            position: absolute;
+            font-size: 12px;
+            color: #555;
+            background: white;
+            padding: 2px 6px;
+            border-radius: 3px;
+            z-index: 2;
+        }
+
+        .info-box {
+            background: #f9f9ff;
+            border-left: 4px solid #7c7cff;
+            padding: 20px;
+            margin-top: 30px;
+            border-radius: 5px;
+        }
+
+        .info-box h3 {
+            margin-bottom: 10px;
+            color: #1a1a1a;
+        }
+
+        .info-box ul {
+            margin-left: 20px;
+            line-height: 1.8;
+        }
+
+        @media (max-width: 768px) {
+            .flowchart-container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Бизнес-логика системы</h1>
+            <p class="subtitle">Блок-схемы процессов личного кабинета студента</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('grades')">Выставление оценок</button>
+            <button class="tab" onclick="showTab('sports')">Спортивные достижения</button>
+            <button class="tab" onclick="showTab('course')">Управление курсом</button>
+            <button class="tab" onclick="showTab('registration')">Регистрация на курс</button>
+        </div>
+
+        <!-- Grades Process -->
+        <div id="grades" class="tab-content active">
+            <div class="flowchart-container">
+                <h2 class="flowchart-title">Процесс выставления оценок</h2>
+                <div class="flowchart" style="height: 950px; max-width: 800px; margin: 0 auto;">
+                    <svg class="arrows" viewBox="0 0 800 950" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <marker id="arrowhead1" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                                <polygon points="0 0, 10 3, 0 6" class="arrow-head"/>
+                            </marker>
+                        </defs>
+                        
+                        <!-- Start to Process -->
+                        <path class="arrow-line" d="M 400 60 L 400 120" marker-end="url(#arrowhead1)"/>
+                        
+                        <!-- Process to Input Grade -->
+                        <path class="arrow-line" d="M 400 170 L 400 230" marker-end="url(#arrowhead1)"/>
+                        
+                        <!-- Input to Decision -->
+                        <path class="arrow-line" d="M 400 280 L 400 330" marker-end="url(#arrowhead1)"/>
+                        
+                        <!-- Decision Yes (left) -->
+                        <path class="arrow-line" d="M 330 400 L 200 400 L 200 480" marker-end="url(#arrowhead1)"/>
+                        
+                        <!-- Decision No (right) -->
+                        <path class="arrow-line" d="M 470 400 L 600 400 L 600 480" marker-end="url(#arrowhead1)"/>
+                        
+                        <!-- Converge to Calculate -->
+                        <path class="arrow-line" d="M 200 530 L 200 600 L 400 600 L 400 650" marker-end="url(#arrowhead1)"/>
+                        <path class="arrow-line" d="M 600 530 L 600 600 L 400 600" marker-end="url(#arrowhead1)"/>
+                        
+                        <!-- Calculate to Notify -->
+                        <path class="arrow-line" d="M 400 700 L 400 760" marker-end="url(#arrowhead1)"/>
+                        
+                        <!-- Notify to End -->
+                        <path class="arrow-line" d="M 400 810 L 400 870" marker-end="url(#arrowhead1)"/>
+                    </svg>
+
+                    <!-- Start -->
+                    <div class="box box-rounded" style="top: 20px; left: 280px; width: 240px;">
+                        Преподаватель проводит занятие
+                    </div>
+
+                    <!-- Process -->
+                    <div class="box box-rect" style="top: 120px; left: 290px; width: 220px;">
+                        Проверить работу студента
+                    </div>
+
+                    <!-- Input Grade -->
+                    <div class="box box-rect" style="top: 230px; left: 280px; width: 240px;">
+                        Выставить оценку в системе
+                    </div>
+
+                    <!-- Decision -->
+                    <div class="box-diamond" style="top: 330px; left: 330px;">
+                        <div class="box-diamond-text">Оценка ≥ 3?</div>
+                    </div>
+                    <div class="label" style="top: 390px; left: 250px;">Да</div>
+                    <div class="label" style="top: 390px; left: 485px;">Нет</div>
+
+                    <!-- Yes Path -->
+                    <div class="box box-rect" style="top: 480px; left: 90px; width: 220px;">
+                        Учесть в среднем балле
+                    </div>
+
+                    <!-- No Path -->
+                    <div class="box box-rect" style="top: 480px; left: 490px; width: 220px;">
+                        Не учитывать, требуется пересдача
+                    </div>
+
+                    <!-- Calculate -->
+                    <div class="box box-rect" style="top: 650px; left: 260px; width: 280px;">
+                        Рассчитать средний балл студента
+                    </div>
+
+                    <!-- Notify -->
+                    <div class="box box-rect" style="top: 760px; left: 270px; width: 260px;">
+                        Отправить уведомление студенту
+                    </div>
+
+                    <!-- End -->
+                    <div class="box box-rounded" style="top: 870px; left: 300px; width: 200px;">
+                        Отобразить на Dashboard
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <h3>Бизнес-правила:</h3>
+                    <ul>
+                        <li>Оценки выставляются по 5-балльной шкале</li>
+                        <li>Только оценки 3, 4, 5 учитываются в среднем балле</li>
+                        <li>Формула: Средний балл = Σ(Оценка × Кредиты) / Σ(Кредиты)</li>
+                        <li>Студент получает уведомление о каждой новой оценке</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sports Achievement -->
+        <div id="sports" class="tab-content">
+            <div class="flowchart-container">
+                <h2 class="flowchart-title">Регистрация спортивного достижения</h2>
+                <div class="flowchart" style="height: 1050px; max-width: 900px; margin: 0 auto;">
+                    <svg class="arrows" viewBox="0 0 900 1050" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <marker id="arrowhead2" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                                <polygon points="0 0, 10 3, 0 6" class="arrow-head"/>
+                            </marker>
+                        </defs>
+                        
+                        <path class="arrow-line" d="M 450 60 L 450 120" marker-end="url(#arrowhead2)"/>
+                        <path class="arrow-line" d="M 450 170 L 450 220" marker-end="url(#arrowhead2)"/>
+                        <path class="arrow-line" d="M 450 340 L 450 390" marker-end="url(#arrowhead2)"/>
+                        
+                        <!-- Decision branches -->
+                        <path class="arrow-line" d="M 380 460 L 200 460 L 200 540" marker-end="url(#arrowhead2)"/>
+                        <path class="arrow-line" d="M 450 530 L 450 650" marker-end="url(#arrowhead2)"/>
+                        <path class="arrow-line" d="M 520 460 L 700 460 L 700 540" marker-end="url(#arrowhead2)"/>
+                        
+                        <!-- Converge -->
+                        <path class="arrow-line" d="M 200 590 L 200 730 L 450 730 L 450 780" marker-end="url(#arrowhead2)"/>
+                        <path class="arrow-line" d="M 450 700 L 450 780" marker-end="url(#arrowhead2)"/>
+                        <path class="arrow-line" d="M 700 590 L 700 730 L 450 730" marker-end="url(#arrowhead2)"/>
+                        
+                        <path class="arrow-line" d="M 450 830 L 450 890" marker-end="url(#arrowhead2)"/>
+                        <path class="arrow-line" d="M 450 940 L 450 1000" marker-end="url(#arrowhead2)"/>
+                    </svg>
+
+                    <div class="box box-rounded" style="top: 20px; left: 310px; width: 280px;">
+                        Студент участвует в соревновании
+                    </div>
+
+                    <div class="box box-rect" style="top: 120px; left: 320px; width: 260px;">
+                        Тренер получает результаты
+                    </div>
+
+                    <div class="box box-rect" style="top: 220px; left: 300px; width: 300px;">
+                        Тренер открывает раздел "Спорт"
+                    </div>
+
+                    <div class="box-diamond" style="top: 320px; left: 380px;">
+                        <div class="box-diamond-text">Занял призовое место?</div>
+                    </div>
+                    <div class="label" style="top: 450px; left: 290px;">1 место</div>
+                    <div class="label" style="top: 550px; left: 460px;">2 место</div>
+                    <div class="label" style="top: 450px; left: 540px;">3 место</div>
+
+                    <div class="box box-rect" style="top: 540px; left: 90px; width: 220px;">
+                        Присвоить золотую медаль 🥇
+                    </div>
+
+                    <div class="box box-rect" style="top: 650px; left: 340px; width: 220px;">
+                        Присвоить серебряную медаль 🥈
+                    </div>
+
+                    <div class="box box-rect" style="top: 540px; left: 590px; width: 220px;">
+                        Присвоить бронзовую медаль 🥉
+                    </div>
+
+                    <div class="box box-rect" style="top: 780px; left: 300px; width: 300px;">
+                        Обновить статистику спортивных наград
+                    </div>
+
+                    <div class="box box-rect" style="top: 890px; left: 320px; width: 260px;">
+                        Отправить уведомление студенту
+                    </div>
+
+                    <div class="box box-rounded" style="top: 1000px; left: 330px; width: 240px;">
+                        Отобразить в разделе "Спорт"
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <h3>Баллы за достижения:</h3>
+                    <ul>
+                        <li>🥇 Золото (1 место) = 1.0 балл к рейтингу</li>
+                        <li>🥈 Серебро (2 место) = 0.5 балла к рейтингу</li>
+                        <li>🥉 Бронза (3 место) = 0.3 балла к рейтингу</li>
+                        <li>Формула рейтинга: (GPA × 0.6) + (Посещаемость × 0.2) + (Спорт × 0.2)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Course Management -->
+        <div id="course" class="tab-content">
+            <div class="flowchart-container">
+                <h2 class="flowchart-title">Процесс управления курсом</h2>
+                <div class="flowchart" style="height: 1100px; max-width: 900px; margin: 0 auto;">
+                    <svg class="arrows" viewBox="0 0 900 1100" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <marker id="arrowhead3" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                                <polygon points="0 0, 10 3, 0 6" class="arrow-head"/>
+                            </marker>
+                        </defs>
+                        
+                        <path class="arrow-line" d="M 450 60 L 450 120" marker-end="url(#arrowhead3)"/>
+                        <path class="arrow-line" d="M 450 170 L 450 230" marker-end="url(#arrowhead3)"/>
+                        <path class="arrow-line" d="M 450 280 L 450 340" marker-end="url(#arrowhead3)"/>
+                        <path class="arrow-line" d="M 450 390 L 450 450" marker-end="url(#arrowhead3)"/>
+                        <path class="arrow-line" d="M 450 500 L 450 560" marker-end="url(#arrowhead3)"/>
+                        
+                        <!-- Decision -->
+                        <path class="arrow-line" d="M 380 630 L 250 630 L 250 720" marker-end="url(#arrowhead3)"/>
+                        <path class="arrow-line" d="M 520 630 L 650 630 L 650 720" marker-end="url(#arrowhead3)"/>
+                        
+                        <!-- Loop back -->
+                        <path class="arrow-line" d="M 250 770 L 250 850 L 100 850 L 100 360 L 340 360" marker-end="url(#arrowhead3)"/>
+                        
+                        <!-- Continue -->
+                        <path class="arrow-line" d="M 650 770 L 650 850 L 450 850 L 450 900" marker-end="url(#arrowhead3)"/>
+                        
+                        <path class="arrow-line" d="M 450 950 L 450 1010" marker-end="url(#arrowhead3)"/>
+                    </svg>
+
+                    <div class="box box-rounded" style="top: 20px; left: 310px; width: 280px;">
+                        Администратор создает курс
+                    </div>
+
+                    <div class="box box-rect" style="top: 120px; left: 300px; width: 300px;">
+                        Преподаватель публикует материалы
+                    </div>
+
+                    <div class="box box-rect" style="top: 230px; left: 300px; width: 300px;">
+                        Студенты получают доступ к курсу
+                    </div>
+
+                    <div class="box box-rect" style="top: 340px; left: 300px; width: 300px;">
+                        Студенты выполняют задания
+                    </div>
+
+                    <div class="box box-rect" style="top: 450px; left: 280px; width: 340px;">
+                        Система обновляет прогресс автоматически
+                    </div>
+
+                    <div class="box-diamond" style="top: 490px; left: 380px;">
+                        <div class="box-diamond-text">Прогресс = 100%?</div>
+                    </div>
+                    <div class="label" style="top: 620px; left: 280px;">Нет</div>
+                    <div class="label" style="top: 620px; left: 565px;">Да</div>
+
+                    <div class="box box-rect" style="top: 720px; left: 140px; width: 220px;">
+                        Продолжить выполнение заданий
+                    </div>
+                    <div class="label" style="top: 810px; left: 110px; background: #fff3cd;">Цикл обучения</div>
+
+                    <div class="box box-rect" style="top: 720px; left: 540px; width: 220px;">
+                        Отправить уведомление о завершении
+                    </div>
+
+                    <div class="box box-rect" style="top: 900px; left: 280px; width: 340px;">
+                        Преподаватель выставляет итоговую оценку
+                    </div>
+
+                    <div class="box box-rounded" style="top: 1010px; left: 360px; width: 180px;">
+                        Курс завершен
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <h3>Правила расчета прогресса:</h3>
+                    <ul>
+                        <li>Прогресс = (Выполненные задания / Всего заданий) × 100%</li>
+                        <li>Уведомления о дедлайнах за 3 дня и за 1 день</li>
+                        <li>Цветовая индикация: < 3 дней (красный), 3-7 дней (оранжевый), > 7 дней (зеленый)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Course Registration -->
+        <div id="registration" class="tab-content">
+            <div class="flowchart-container">
+                <h2 class="flowchart-title">Регистрация студента на курс</h2>
+                <div class="flowchart" style="height: 1150px; max-width: 1000px; margin: 0 auto;">
+                    <svg class="arrows" viewBox="0 0 1000 1150" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <marker id="arrowhead4" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+                                <polygon points="0 0, 10 3, 0 6" class="arrow-head"/>
+                            </marker>
+                        </defs>
+                        
+                        <path class="arrow-line" d="M 500 60 L 500 120" marker-end="url(#arrowhead4)"/>
+                        <path class="arrow-line" d="M 500 170 L 500 230" marker-end="url(#arrowhead4)"/>
+                        <path class="arrow-line" d="M 500 350 L 500 400" marker-end="url(#arrowhead4)"/>
+                        
+                        <!-- Available? -->
+                        <path class="arrow-line" d="M 430 470 L 280 470 L 280 560" marker-end="url(#arrowhead4)"/>
+                        <path class="arrow-line" d="M 570 470 L 720 470 L 720 560" marker-end="url(#arrowhead4)"/>
+                        
+                        <!-- Prerequisites? -->
+                        <path class="arrow-line" d="M 280 630 L 280 680" marker-end="url(#arrowhead4)"/>
+                        <path class="arrow-line" d="M 350 750 L 500 750 L 500 900" marker-end="url(#arrowhead4)"/>
+                        <path class="arrow-line" d="M 210 750 L 100 750 L 100 1050 L 420 1050" marker-end="url(#arrowhead4)"/>
+                        
+                        <!-- Waitlist -->
+                        <path class="arrow-line" d="M 720 610 L 720 680" marker-end="url(#arrowhead4)"/>
+                        <path class="arrow-line" d="M 720 730 L 720 1050 L 580 1050" marker-end="url(#arrowhead4)"/>
+                        
+                        <!-- Confirm -->
+                        <path class="arrow-line" d="M 500 950 L 500 1000" marker-end="url(#arrowhead4)"/>
+                    </svg>
+
+                    <div class="box box-rounded" style="top: 20px; left: 360px; width: 280px;">
+                        Студент выбирает курс
+                    </div>
+
+                    <div class="box box-rect" style="top: 120px; left: 350px; width: 300px;">
+                        Открыть детальную информацию о курсе
+                    </div>
+
+                    <div class="box box-rect" style="top: 230px; left: 360px; width: 280px;">
+                        Нажать "Записаться на курс"
+                    </div>
+
+                    <div class="box-diamond" style="top: 330px; left: 430px;">
+                        <div class="box-diamond-text">Есть свободные места?</div>
+                    </div>
+                    <div class="label" style="top: 460px; left: 340px;">Да</div>
+                    <div class="label" style="top: 460px; left: 585px;">Нет</div>
+
+                    <div class="box-diamond" style="top: 560px; left: 210px;">
+                        <div class="box-diamond-text">Выполнены требования?</div>
+                    </div>
+                    <div class="label" style="top: 740px; left: 235px;">Нет</div>
+                    <div class="label" style="top: 740px; left: 365px;">Да</div>
+
+                    <div class="box box-rect" style="top: 560px; left: 610px; width: 220px;">
+                        Добавить в список ожидания
+                    </div>
+
+                    <div class="box box-rect" style="top: 680px; left: 0px; width: 200px;">
+                        Показать сообщение об ошибке
+                    </div>
+
+                    <div class="box box-rect" style="top: 680px; left: 610px; width: 220px;">
+                        Уведомить при освобождении места
+                    </div>
+
+                    <div class="box box-rect" style="top: 900px; left: 360px; width: 280px;">
+                        Подтвердить регистрацию на курс
+                    </div>
+
+                    <div class="box box-rounded" style="top: 1000px; left: 420px; width: 160px;">
+                        Готово
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <h3>Условия регистрации:</h3>
+                    <ul>
+                        <li>Проверка наличия свободных мест на курсе</li>
+                        <li>Проверка выполнения предварительных требований (пререквизиты)</li>
+                        <li>Максимальное количество курсов одновременно: 8</li>
+                        <li>При отсутствии мест - автоматическая постановка в лист ожидания</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showTab(tabName) {
+            // Hide all tabs
+            const tabs = document.querySelectorAll('.tab');
+            const contents = document.querySelectorAll('.tab-content');
+            
+            tabs.forEach(tab => tab.classList.remove('active'));
+            contents.forEach(content => content.classList.remove('active'));
+            
+            // Show selected tab
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+        }
+    </script>
+</body>
+</html>
